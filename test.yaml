@@ -1,0 +1,33 @@
+version: 3
+
+restic:
+  binary: "/usr/bin/restic"
+  repository: "b2:felipeheredia:backup"
+
+lock:
+  dir: "./backup.lock"
+
+retention:
+  keep_daily: 7
+  keep_weekly: 4
+  keep_monthly: 6
+
+jobs:
+  - name: "immich-library"
+    type: "directory"
+    schedule: "0 3 * * *"
+    retry: { max_attempts: 2, delay: "1m" }
+    tags: ["immich", "library"]
+    directory:
+      path: "/mnt/data/immich/library"
+      excludes: ["enconded-video", "thumbs", "backups"]
+
+  - name: "immich-db"
+    type: "postgre"
+    schedule: "0 2 * * *"
+    retry: { max_attempts: 3, delay: "30s" }
+    tags: ["immich", "database"]
+    postgre:
+      container: "immich_postgres"
+      database: "immich"
+      user: "postgres"
