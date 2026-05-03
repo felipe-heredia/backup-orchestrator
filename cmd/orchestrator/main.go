@@ -22,6 +22,8 @@ func main() {
 		log.Fatalf("Invalid config: %v", err)
 	}
 
+	cfg.ApplyDefault()
+
 	logger, err := logging.Setup(cfg.Logging.Level, cfg.Logging.File)
 	if err != nil {
 		log.Fatalf("Failed to setup logging: %v", err)

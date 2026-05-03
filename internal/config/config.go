@@ -22,10 +22,6 @@ func Load(path string) (*Config, error) {
 }
 
 func (c *Config) Validate() error {
-	if c.Restic.Binary == "" {
-		return fmt.Errorf("restic.repository is required")
-	}
-
 	if c.Restic.Repository == "" {
 		return fmt.Errorf("restic.repository is required")
 	}
@@ -73,4 +69,20 @@ func (job *JobConfig) Validate() error {
 	}
 
 	return nil
+}
+
+func (c *Config) ApplyDefault() {
+	if c.Restic.Binary == "" {
+		c.Restic.Binary = "restic"
+	}
+
+	if c.Logging.MaxSizeMb == nil {
+		maxSizeMb := uint8(1)
+		c.Logging.MaxSizeMb = &maxSizeMb
+	}
+
+	if c.Logging.MaxBackups == nil {
+		maxBackups := uint8(3)
+		c.Logging.MaxBackups = &maxBackups
+	}
 }
