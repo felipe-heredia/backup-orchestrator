@@ -1,0 +1,2 @@
+time=2026-05-02T21:46:02.152-03:00 level=INFO msg="backup orchestrator started" config=config.yaml jobs=2
+time=2026-05-02T21:47:45.066-03:00 level=INFO msg="backup orchestrator started" config=config.yaml jobs=2

@@ -7,6 +7,10 @@ restic:
 lock:
   dir: "./backup.lock"
 
+logging:
+  level: "info"
+  file: "./logging.txt"
+
 retention:
   keep_daily: 7
   keep_weekly: 4

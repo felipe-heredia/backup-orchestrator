@@ -1,22 +1,39 @@
 package main
 
 import (
+	"flag"
 	"fmt"
 	"log"
 
 	"github.com/felipe-heredia/backup-orchestrator/internal/config"
+	"github.com/felipe-heredia/backup-orchestrator/internal/logging"
 )
 
 func main() {
-	cfg, err := config.Load("test.yaml")
+	configPath := flag.String("config", "config.yaml", "path to config file")
+	flag.Parse()
+
+	cfg, err := config.Load(*configPath)
 	if err != nil {
 		log.Fatalf("Failed to load config: %v", err)
 	}
 
-	fmt.Println("Config loaded successfully")
+	if err := cfg.Validate(); err != nil {
+		log.Fatalf("Invalid config: %v", err)
+	}
 
-	err = cfg.Validate()
+	logger, err := logging.Setup(cfg.Logging.Level, cfg.Logging.File)
 	if err != nil {
-		log.Fatalf("Failed to validate data: %v", err)
+		log.Fatalf("Failed to setup logging: %v", err)
+	}
+
+	logger.Info("backup orchestrator started",
+		"config", *configPath,
+		"jobs", len(cfg.Jobs),
+	)
+
+	fmt.Printf("Loaded %d jobs:\n", len(cfg.Jobs))
+	for _, job := range cfg.Jobs {
+		fmt.Printf(" - %s (type=%s, schedule=%s)\n", job.Name, job.Type, job.Schedule)
 	}
 }

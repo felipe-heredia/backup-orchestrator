@@ -3,7 +3,7 @@ package config
 type Config struct {
 	Restic    ResticConfig     `yaml:"restic"`
 	Retention *RetentionConfig `yaml:"retention"`
-	Logging   *LoggingConfig   `yaml:"logging"`
+	Logging   LoggingConfig    `yaml:"logging"`
 	Lock      LockConfig       `yaml:"lock"`
 	Jobs      []JobConfig      `yaml:"jobs"`
 }
@@ -24,8 +24,8 @@ type RetentionConfig struct {
 type LoggingConfig struct {
 	Level      string `yaml:"level"`
 	File       string `yaml:"file"`
-	MaxSizeMb  uint8  `yaml:"max_size_mb"`
-	MaxBackups uint8  `yaml:"max_backups"`
+	MaxSizeMb  *uint8 `yaml:"max_size_mb"`
+	MaxBackups *uint8 `yaml:"max_backups"`
 }
 
 type LockConfig struct {
