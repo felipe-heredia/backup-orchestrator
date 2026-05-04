@@ -11,6 +11,7 @@ import (
 
 func main() {
 	configPath := flag.String("config", "config.yaml", "path to config file")
+	validate := flag.Bool("validate", false, "the application should only validate the config")
 	flag.Parse()
 
 	cfg, err := config.Load(*configPath)
@@ -20,6 +21,11 @@ func main() {
 
 	if err := cfg.Validate(); err != nil {
 		log.Fatalf("Invalid config: %v", err)
+	}
+
+	if *validate == true {
+		fmt.Println("Config validated. Everything is fine!")
+		return
 	}
 
 	cfg.ApplyDefault()
