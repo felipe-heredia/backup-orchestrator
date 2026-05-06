@@ -19,16 +19,16 @@ func main() {
 		log.Fatalf("Failed to load config: %v", err)
 	}
 
+	cfg.ApplyDefault()
+
 	if err := cfg.Validate(); err != nil {
 		log.Fatalf("Invalid config: %v", err)
 	}
 
-	if *validate == true {
+	if *validate {
 		fmt.Println("Config validated. Everything is fine!")
 		return
 	}
-
-	cfg.ApplyDefault()
 
 	logger, err := logging.Setup(cfg.Logging.Level, cfg.Logging.File)
 	if err != nil {
