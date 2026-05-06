@@ -64,6 +64,12 @@ func (job *JobConfig) Validate() error {
 		}
 	}
 
+	if job.Type == "sqlite" {
+		if job.SqLite == nil {
+			return fmt.Errorf("job.sqlite is required")
+		}
+	}
+
 	if job.Schedule == "" {
 		return fmt.Errorf("job.schedule is required")
 	}
