@@ -56,10 +56,10 @@ type JobConfigPostgre struct {
 }
 
 type JobConfigDirectory struct {
-	path    string   `yaml:"path"`
-	exclude []string `yaml:"exclude"`
+	Path    string   `yaml:"path"`
+	Exclude []string `yaml:"exclude"`
 }
 
 type JobConfigSqLite struct {
-	path string `yaml:"path"`
+	Path string `yaml:"path"`
 }
