@@ -1,9 +1,12 @@
 package main
 
 import (
+	"context"
 	"flag"
 	"fmt"
 	"log"
+
+	"github.com/joho/godotenv"
 
 	"github.com/felipe-heredia/backup-orchestrator/internal/config"
 	"github.com/felipe-heredia/backup-orchestrator/internal/logging"
@@ -29,6 +32,8 @@ func main() {
 		fmt.Println("Config validated. Everything is fine!")
 		return
 	}
+
+	godotenv.Load(cfg.Restic.EnvFile)
 
 	logger, err := logging.Setup(cfg.Logging.Level, cfg.Logging.File)
 	if err != nil {

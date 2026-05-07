@@ -9,10 +9,9 @@ type Config struct {
 }
 
 type ResticConfig struct {
-	Binary       string            `yaml:"binary"`
-	Repository   string            `yaml:"repository"`
-	PasswordFile string            `yaml:"password_file"`
-	Env          map[string]string `yaml:"env"`
+	Binary     string `yaml:"binary"`
+	Repository string `yaml:"repository"`
+	EnvFile    string `yaml:"env_file"`
 }
 
 type RetentionConfig struct {

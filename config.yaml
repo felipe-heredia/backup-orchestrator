@@ -3,6 +3,7 @@ version: 3
 restic:
   binary: "/usr/bin/restic"
   repository: "b2:felipeheredia:backup"
+  env_file: ".env"
 
 lock:
   dir: "./backup.lock"
