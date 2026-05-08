@@ -16,6 +16,7 @@ import (
 func main() {
 	configPath := flag.String("config", "config.yaml", "path to config file")
 	validate := flag.Bool("validate", false, "the application should only validate the config")
+	dryRun := flag.Bool("dry-run", false, "the application should run on dry mode")
 	flag.Parse()
 
 	cfg, err := config.Load(*configPath)
@@ -53,11 +54,11 @@ func main() {
 		fmt.Printf(" - %s (type=%s, schedule=%s)\n", job.Name, job.Type, job.Schedule)
 
 		if job.Type == "directory" {
-			fmt.Println("starting job %s directory backup process!\n", job.Name)
-			if err := restic.Backup(context.Background(), job.Directory.Path, job.Tags, job.Directory.Excludes); err != nil {
+			fmt.Printf("starting job %s directory backup process!\n\n", job.Name)
+			if err := restic.Backup(context.Background(), job.Directory.Path, *dryRun, job.Tags, job.Directory.Excludes); err != nil {
 				log.Fatalf("Failed to backup job %s: %v", job.Name, err)
 			}
-			fmt.Println("finished job %s directory backup process!\n", job.Name)
+			fmt.Printf("finished job %s directory backup process!\n\n", job.Name)
 		}
 	}
 }
