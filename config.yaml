@@ -22,17 +22,15 @@ jobs:
     type: "directory"
     schedule: "0 3 * * *"
     retry: { max_attempts: 2, delay: "1m" }
-    tags: ["immich", "library"]
+    tags: ["immich-library"]
     directory:
-      path: "/mnt/data/immich/library"
-      excludes: ["enconded-video", "thumbs", "backups"]
+      path: "/srv/docker/photos/config/immich-library"
+      excludes: ["encoded-video", "thumbs", "backups"]
 
-  - name: "immich-db"
-    type: "postgre"
-    schedule: "0 2 * * *"
+  - name: "immich-database"
+    type: "directory"
+    schedule: "0 4 * * *"
     retry: { max_attempts: 3, delay: "30s" }
     tags: ["immich", "database"]
-    postgre:
-      container: "immich_postgres"
-      database: "immich"
-      user: "postgres"
+    directory:
+      path: "/srv/docker/photos/config/immich-library/backups"
