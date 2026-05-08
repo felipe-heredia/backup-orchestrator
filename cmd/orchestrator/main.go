@@ -10,6 +10,7 @@ import (
 
 	"github.com/felipe-heredia/backup-orchestrator/internal/config"
 	"github.com/felipe-heredia/backup-orchestrator/internal/logging"
+	"github.com/felipe-heredia/backup-orchestrator/internal/restic"
 )
 
 func main() {
@@ -46,7 +47,17 @@ func main() {
 	)
 
 	fmt.Printf("Loaded %d jobs:\n", len(cfg.Jobs))
+	restic := restic.NewClient(cfg.Restic, logger, false)
+
 	for _, job := range cfg.Jobs {
 		fmt.Printf(" - %s (type=%s, schedule=%s)\n", job.Name, job.Type, job.Schedule)
+
+		if job.Type == "directory" {
+			fmt.Println("starting job %s directory backup process!\n", job.Name)
+			if err := restic.Backup(context.Background(), job.Directory.Path, job.Tags, job.Directory.Excludes); err != nil {
+				log.Fatalf("Failed to backup job %s: %v", job.Name, err)
+			}
+			fmt.Println("finished job %s directory backup process!\n", job.Name)
+		}
 	}
 }
