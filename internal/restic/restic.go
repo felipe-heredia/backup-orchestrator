@@ -1,7 +1,9 @@
 package restic
 
 import (
+	"bytes"
 	"context"
+	"io"
 	"log/slog"
 	"os"
 	"os/exec"
@@ -18,8 +20,8 @@ type Client struct {
 	logger       *slog.Logger
 }
 
-func NewClient(cfg config.ResticConfig, logger *slog.Logger, dryRun bool) Client {
-	return Client{
+func NewClient(cfg config.ResticConfig, logger *slog.Logger, dryRun bool) *Client {
+	return &Client{
 		binary:     cfg.Binary,
 		repository: cfg.Repository,
 		env:        nil,
@@ -28,21 +30,24 @@ func NewClient(cfg config.ResticConfig, logger *slog.Logger, dryRun bool) Client
 	}
 }
 
-func (c *Client) run(ctx context.Context, args ...string) error {
+func (c *Client) run(ctx context.Context, args ...string) (string, error) {
 	cmdArgs := append([]string{"-r", c.repository}, args...)
 	cmd := exec.CommandContext(ctx, c.binary, cmdArgs...)
 
-	cmd.Stdout = os.Stdout
-	cmd.Stderr = os.Stderr
+	var buf bytes.Buffer
 
-	return cmd.Run()
+	cmd.Stdout = io.MultiWriter(os.Stdout, &buf)
+	cmd.Stderr = io.MultiWriter(os.Stderr, &buf)
+
+	err := cmd.Run()
+	return buf.String(), err
 }
 
-func (c *Client) Snapshots(ctx context.Context) (err error) {
+func (c *Client) Snapshots(ctx context.Context) (string, error) {
 	return c.run(ctx, "snapshots", "-v")
 }
 
-func (c *Client) Backup(ctx context.Context, path string, dryRun bool, tags []string, excludes []string) error {
+func (c *Client) Backup(ctx context.Context, path string, tags []string, excludes []string) (string, error) {
 	args := []string{"backup", path}
 
 	for _, tag := range tags {
@@ -53,13 +58,13 @@ func (c *Client) Backup(ctx context.Context, path string, dryRun bool, tags []st
 		args = append(args, "--exclude", exclude)
 	}
 
-	if dryRun {
+	if c.dryRun {
 		args = append(args, "--dry-run")
 	}
 
 	args = append(args, "-vv")
 
-	err := c.run(ctx, args...)
+	stdout, err := c.run(ctx, args...)
 
-	return err
+	return stdout, err
 }

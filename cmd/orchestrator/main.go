@@ -35,7 +35,9 @@ func main() {
 		return
 	}
 
-	godotenv.Load(cfg.Restic.EnvFile)
+	if err := godotenv.Load(cfg.Restic.EnvFile); err != nil {
+		log.Fatalf("Failed to load env file: %v", err)
+	}
 
 	logger, err := logging.Setup(cfg.Logging.Level, cfg.Logging.File)
 	if err != nil {
@@ -48,14 +50,14 @@ func main() {
 	)
 
 	fmt.Printf("Loaded %d jobs:\n", len(cfg.Jobs))
-	restic := restic.NewClient(cfg.Restic, logger, false)
+	restic := restic.NewClient(cfg.Restic, logger, *dryRun)
 
 	for _, job := range cfg.Jobs {
 		fmt.Printf(" - %s (type=%s, schedule=%s)\n", job.Name, job.Type, job.Schedule)
 
 		if job.Type == "directory" {
 			fmt.Printf("starting job %s directory backup process!\n\n", job.Name)
-			if err := restic.Backup(context.Background(), job.Directory.Path, *dryRun, job.Tags, job.Directory.Excludes); err != nil {
+			if _, err := restic.Backup(context.Background(), job.Directory.Path, job.Tags, job.Directory.Excludes); err != nil {
 				log.Fatalf("Failed to backup job %s: %v", job.Name, err)
 			}
 			fmt.Printf("finished job %s directory backup process!\n\n", job.Name)
