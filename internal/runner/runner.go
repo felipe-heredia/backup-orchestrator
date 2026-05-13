@@ -34,13 +34,16 @@ func NewRunner(restic *restic.Client, lockDir string, logger *slog.Logger) *Runn
 }
 
 func (r *Runner) Execute(ctx context.Context, job config.JobConfig) *Result {
-	lock, err := lock.Acquire(r.lockDir, job.Name)
+	startTime := time.Now()
+
+	lk, err := lock.Acquire(r.lockDir, job.Name)
 	if err != nil {
 		fmt.Printf("%v\n", err)
-		return nil
+		r.logger.Warn("skipping job, already running", "job", job.Name, "error", err)
+		return &Result{JobName: job.Name, Success: false, Attempts: 0, Duration: time.Since(startTime)}
 	}
 
-	startTime := time.Now()
+	defer lk.Release()
 
 	var lastError error
 	delay, _ := time.ParseDuration(job.Retry.Delay)
@@ -50,7 +53,6 @@ func (r *Runner) Execute(ctx context.Context, job config.JobConfig) *Result {
 
 		err := r.executeJob(ctx, job)
 		if err == nil {
-			defer lock.Release()
 			return &Result{JobName: job.Name, Success: true, Attempts: attempt, Duration: time.Since(startTime)}
 		}
 
@@ -63,8 +65,6 @@ func (r *Runner) Execute(ctx context.Context, job config.JobConfig) *Result {
 		}
 
 	}
-
-	defer lock.Release()
 
 	return &Result{
 		JobName:  job.Name,

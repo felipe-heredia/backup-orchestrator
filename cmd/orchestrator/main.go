@@ -74,7 +74,9 @@ func main() {
 		}
 	}
 
-	scheduler.RegisterJobs(cfg.Jobs)
+	if err := scheduler.RegisterJobs(cfg.Jobs); err != nil {
+		log.Fatalf("Failed to register jobs: %v", err)
+	}
 
 	scheduler.Start()
 	logger.Info("scheduler started, waiting for jobs")

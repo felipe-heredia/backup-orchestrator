@@ -24,10 +24,14 @@ func New(runner *runner.Runner, logger *slog.Logger) *Scheduler {
 
 func (s *Scheduler) RegisterJobs(jobs []config.JobConfig) error {
 	for _, job := range jobs {
-		fmt.Printf("%v", job.Schedule)
 		_, err := s.cron.AddFunc(job.Schedule, func() {
 			result := s.runner.Execute(context.Background(), job)
-			fmt.Printf("%v", result)
+
+			if result == nil {
+				s.logger.Error("job returned nil result", "job", job.Name)
+				return
+			}
+
 			if result.Success {
 				s.logger.Info("job completed", "job", job.Name, "duration", result.Duration)
 			} else {
