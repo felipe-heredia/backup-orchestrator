@@ -22,6 +22,7 @@ func main() {
 	configPath := flag.String("config", "config.yaml", "path to config file")
 	validate := flag.Bool("validate", false, "the application should only validate the config")
 	dryRun := flag.Bool("dry-run", false, "the application should run on dry mode")
+	runNow := flag.String("run-now", "", "job name to run now")
 	flag.Parse()
 
 	cfg, err := config.Load(*configPath)
@@ -54,19 +55,25 @@ func main() {
 		"jobs", len(cfg.Jobs),
 	)
 
-	fmt.Printf("Loaded %d jobs:\n", len(cfg.Jobs))
+	fmt.Printf("Loaded %d jobs.\n", len(cfg.Jobs))
 	restic := restic.NewClient(cfg.Restic, logger, *dryRun)
 
 	runner := runner.NewRunner(restic, cfg.Lock.Dir, logger)
 	scheduler := scheduler.New(runner, logger)
 
-	for _, job := range cfg.Jobs {
-		fmt.Printf(" - %s (type=%s, schedule=%s)\n", job.Name, job.Type, job.Schedule)
-
-		runner.Execute(context.Background(), job)
+	if *runNow != "" {
+		for _, job := range cfg.Jobs {
+			if job.Name == *runNow {
+				result := runner.Execute(context.Background(), job)
+				if !result.Success {
+					log.Fatalf("Job %s failed: %v", job.Name, result.Error)
+				}
+				fmt.Printf("Job %s completed in %s\n", job.Name, result.Duration)
+				return
+			}
+		}
 	}
 
-	fmt.Printf("aks")
 	scheduler.RegisterJobs(cfg.Jobs)
 
 	scheduler.Start()
