@@ -5,6 +5,9 @@ import (
 	"flag"
 	"fmt"
 	"log"
+	"os"
+	"os/signal"
+	"syscall"
 
 	"github.com/joho/godotenv"
 
@@ -12,6 +15,7 @@ import (
 	"github.com/felipe-heredia/backup-orchestrator/internal/logging"
 	"github.com/felipe-heredia/backup-orchestrator/internal/restic"
 	"github.com/felipe-heredia/backup-orchestrator/internal/runner"
+	"github.com/felipe-heredia/backup-orchestrator/internal/scheduler"
 )
 
 func main() {
@@ -53,10 +57,29 @@ func main() {
 	fmt.Printf("Loaded %d jobs:\n", len(cfg.Jobs))
 	restic := restic.NewClient(cfg.Restic, logger, *dryRun)
 
+	runner := runner.NewRunner(restic, cfg.Lock.Dir, logger)
+	scheduler := scheduler.New(runner, logger)
+
 	for _, job := range cfg.Jobs {
 		fmt.Printf(" - %s (type=%s, schedule=%s)\n", job.Name, job.Type, job.Schedule)
 
-		runner := runner.NewRunner(restic, cfg.Lock.Dir, logger)
 		runner.Execute(context.Background(), job)
 	}
+
+	fmt.Printf("aks")
+	scheduler.RegisterJobs(cfg.Jobs)
+
+	scheduler.Start()
+	logger.Info("scheduler started, waiting for jobs")
+
+	sigChan := make(chan os.Signal, 1)
+	signal.Notify(sigChan, syscall.SIGINT, syscall.SIGTERM)
+
+	sig := <-sigChan
+	logger.Info("received shutdown signal", "signal", sig)
+
+	ctx := scheduler.Stop()
+	<-ctx.Done()
+
+	logger.Info("shutdown complete")
 }

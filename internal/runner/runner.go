@@ -50,6 +50,7 @@ func (r *Runner) Execute(ctx context.Context, job config.JobConfig) *Result {
 
 		err := r.executeJob(ctx, job)
 		if err == nil {
+			defer lock.Release()
 			return &Result{JobName: job.Name, Success: true, Attempts: attempt, Duration: time.Since(startTime)}
 		}
 
