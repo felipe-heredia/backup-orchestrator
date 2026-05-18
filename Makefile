@@ -15,7 +15,6 @@ install: build
 	sudo mkdir -p $(CONFIG_DIR)
 	sudo cp config/config.yaml $(CONFIG_DIR)/config.yaml
 	sudo cp config/.env $(CONFIG_DIR)/.env
-	sudo mkdir -p /var/log/backup-orchestrator
 	sudo mkdir -p /var/run/backup-orchestrator
 	sudo cp $(SERVICE_FILE) /etc/systemd/system/
 	sudo systemctl daemon-reload

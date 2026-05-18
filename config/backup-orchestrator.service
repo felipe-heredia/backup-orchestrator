@@ -12,11 +12,16 @@ ExecStart=/usr/local/bin/backup-orchestrator \
 	--lock-dir /var/run/backup-orchestrator/
 Restart=on-failure
 RestartSec=10
+Group=felipeheredia
+User=felipeheredia
+LogsDirectory=backup-orchestrator
 
 # Security hardening
 NoNewPrivileges=true
 ProtectSystem=strict
-ReadWritePaths=/var/log/backup-orchestrator /var/run/backup-orchestrator /srv/docker
+ReadWritePaths=/var/log/backup-orchestrator /var/run/backup-orchestrator /srv/docker /tmp /var/tmp
+PrivateTmp=true
+
 
 [Install]
 WantedBy=multi-user.target

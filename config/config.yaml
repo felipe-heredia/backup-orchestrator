@@ -19,7 +19,7 @@ retention:
 jobs:
   - name: "immich-library"
     type: "directory"
-    schedule: "0 0 3 * * *"
+    schedule: "0 40 14 * * *"
     retry: { max_attempts: 2, delay: "1m" }
     tags: ["immich-library"]
     directory:
@@ -28,7 +28,7 @@ jobs:
 
   - name: "immich-database"
     type: "directory"
-    schedule: "0 0 4 * * *"
+    schedule: "0 30 13 * * *"
     retry: { max_attempts: 3, delay: "30s" }
     tags: ["immich", "database"]
     directory:
