@@ -19,10 +19,13 @@ import (
 )
 
 func main() {
-	configPath := flag.String("config", "config.yaml", "path to config file")
+	configPath := flag.String("config", "config/config.yaml", "path to config file")
 	validate := flag.Bool("validate", false, "the application should only validate the config")
 	dryRun := flag.Bool("dry-run", false, "the application should run on dry mode")
 	runNow := flag.String("run-now", "", "job name to run now")
+	envFile := flag.String("env-file", "config/.env", "environment file location")
+	logFile := flag.String("log-file", "logs/backup-orchestrator.log", "path to the log file")
+	lockDir := flag.String("lock-dir", "backup-orchestrator.lock/", "path to the lock directory")
 	flag.Parse()
 
 	cfg, err := config.Load(*configPath)
@@ -41,11 +44,11 @@ func main() {
 		return
 	}
 
-	if err := godotenv.Load(cfg.Restic.EnvFile); err != nil {
+	if err := godotenv.Load(*envFile); err != nil {
 		log.Fatalf("Failed to load env file: %v", err)
 	}
 
-	logger, err := logging.Setup(cfg.Logging.Level, cfg.Logging.File)
+	logger, err := logging.Setup(cfg.Logging.Level, *logFile)
 	if err != nil {
 		log.Fatalf("Failed to setup logging: %v", err)
 	}
@@ -58,7 +61,7 @@ func main() {
 	fmt.Printf("Loaded %d jobs.\n", len(cfg.Jobs))
 	restic := restic.NewClient(cfg.Restic, logger, *dryRun)
 
-	runner := runner.NewRunner(restic, cfg.Lock.Dir, logger)
+	runner := runner.NewRunner(restic, *lockDir, logger)
 	scheduler := scheduler.New(runner, logger)
 
 	if *runNow != "" {

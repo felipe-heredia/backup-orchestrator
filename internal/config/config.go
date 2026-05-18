@@ -26,10 +26,6 @@ func (c *Config) Validate() error {
 		return fmt.Errorf("restic.repository is required")
 	}
 
-	if c.Restic.EnvFile == "" {
-		return fmt.Errorf("restic.env_file is required")
-	}
-
 	if c.Lock.Dir == "" {
 		return fmt.Errorf("lock.dir is required")
 	}

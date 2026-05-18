@@ -3,14 +3,13 @@ version: 3
 restic:
   binary: "/usr/bin/restic"
   repository: "b2:felipeheredia:backup"
-  env_file: ".env"
 
 lock:
-  dir: "./backup.lock"
+  dir: "/var/run/backup-orchestrator"
 
 logging:
   level: "info"
-  file: "./logging.txt"
+  file: "/var/log/backup-orchestrator/orchestrator.log"
 
 retention:
   keep_daily: 7
@@ -20,7 +19,7 @@ retention:
 jobs:
   - name: "immich-library"
     type: "directory"
-    schedule: "0 3 * * *"
+    schedule: "0 0 3 * * *"
     retry: { max_attempts: 2, delay: "1m" }
     tags: ["immich-library"]
     directory:
@@ -29,7 +28,7 @@ jobs:
 
   - name: "immich-database"
     type: "directory"
-    schedule: "0/30 * * * * *"
+    schedule: "0 0 4 * * *"
     retry: { max_attempts: 3, delay: "30s" }
     tags: ["immich", "database"]
     directory:

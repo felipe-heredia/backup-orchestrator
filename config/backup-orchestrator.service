@@ -1,0 +1,22 @@
+[Unit]
+Description=Backup Orchestrator
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/backup-orchestrator \
+	--config /etc/backup-orchestrator/config.yaml \
+	--env-file /etc/backup-orchestrator/.env \
+	--log-file /var/log/backup-orchestrator/orchestrator.log \
+	--lock-dir /var/run/backup-orchestrator/
+Restart=on-failure
+RestartSec=10
+
+# Security hardening
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/log/backup-orchestrator /var/run/backup-orchestrator /srv/docker
+
+[Install]
+WantedBy=multi-user.target
