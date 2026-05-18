@@ -26,10 +26,6 @@ func (c *Config) Validate() error {
 		return fmt.Errorf("restic.repository is required")
 	}
 
-	if c.Lock.Dir == "" {
-		return fmt.Errorf("lock.dir is required")
-	}
-
 	if len(c.Jobs) == 0 {
 		return fmt.Errorf("at least one job must be configured")
 	}
