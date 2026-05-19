@@ -80,3 +80,27 @@ func (r *Runner) executeJob(ctx context.Context, job config.JobConfig) error {
 
 	return err
 }
+
+func (r *Runner) RunMaintenance(ctx context.Context, maintenance config.MaintenanceConfig, retention *config.RetentionConfig) error {
+	if maintenance.Forget && retention != nil {
+		r.logger.Info("running retention policy")
+		_, err := r.restic.Forget(ctx, *retention)
+		if err != nil {
+			return fmt.Errorf("forget failed: %w", err)
+		}
+
+		r.logger.Info("retention policy applied")
+	}
+
+	if maintenance.Check {
+		r.logger.Info("running repository check")
+		_, err := r.restic.Check(ctx)
+		if err != nil {
+			return fmt.Errorf("check failed: %w", err)
+		}
+
+		r.logger.Info("repository check passed")
+	}
+
+	return nil
+}

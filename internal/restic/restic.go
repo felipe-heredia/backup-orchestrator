@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"os"
 	"os/exec"
+	"strconv"
 
 	"github.com/felipe-heredia/backup-orchestrator/internal/config"
 )
@@ -67,4 +68,20 @@ func (c *Client) Backup(ctx context.Context, path string, tags []string, exclude
 	stdout, err := c.run(ctx, args...)
 
 	return stdout, err
+}
+
+func (c *Client) Forget(ctx context.Context, retention config.RetentionConfig) (string, error) {
+	args := []string{
+		"forget",
+		"--keep-daily", strconv.Itoa(int(retention.KeepDaily)),
+		"--keep-weekly", strconv.Itoa(int(retention.KeepMonthly)),
+		"--keep-monthly", strconv.Itoa(int(retention.KeepMonthly)),
+		"--prune",
+	}
+
+	return c.run(ctx, args...)
+}
+
+func (c *Client) Check(ctx context.Context) (string, error) {
+	return c.run(ctx, "check")
 }

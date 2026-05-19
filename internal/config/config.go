@@ -36,6 +36,16 @@ func (c *Config) Validate() error {
 		}
 	}
 
+	if c.Maintenance != nil {
+		if c.Maintenance.Schedule == "" {
+			return fmt.Errorf("maintenance.schedule is required when maintenance is configured")
+		}
+
+		if c.Maintenance.Forget && c.Retention == nil {
+			return fmt.Errorf("retention config is required when maintenance.forget is enabled")
+		}
+	}
+
 	return nil
 }
 

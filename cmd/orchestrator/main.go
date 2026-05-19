@@ -81,6 +81,12 @@ func main() {
 		log.Fatalf("Failed to register jobs: %v", err)
 	}
 
+	if cfg.Maintenance != nil {
+		if err := scheduler.RegisterMaintenance(cfg.Maintenance, cfg.Retention); err != nil {
+			log.Fatalf("Failed to register maintenance job: %v", err)
+		}
+	}
+
 	scheduler.Start()
 	logger.Info("scheduler started, waiting for jobs")
 

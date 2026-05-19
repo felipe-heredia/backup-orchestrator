@@ -4,17 +4,18 @@ restic:
   binary: "/usr/bin/restic"
   repository: "b2:felipeheredia:backup"
 
-lock:
-  dir: "/var/run/backup-orchestrator"
-
 logging:
   level: "info"
-  file: "/var/log/backup-orchestrator/orchestrator.log"
 
 retention:
   keep_daily: 7
   keep_weekly: 4
   keep_monthly: 6
+
+maintenance:
+  schedule: "0/30 * * * * *"
+  forget: true
+  check: true
 
 jobs:
   - name: "immich-library"

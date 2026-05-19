@@ -1,15 +1,22 @@
 package config
 
 type Config struct {
-	Restic    ResticConfig     `yaml:"restic"`
-	Retention *RetentionConfig `yaml:"retention"`
-	Logging   LoggingConfig    `yaml:"logging"`
-	Jobs      []JobConfig      `yaml:"jobs"`
+	Restic      ResticConfig       `yaml:"restic"`
+	Maintenance *MaintenanceConfig `yaml:"maintenance"`
+	Retention   *RetentionConfig   `yaml:"retention"`
+	Logging     LoggingConfig      `yaml:"logging"`
+	Jobs        []JobConfig        `yaml:"jobs"`
 }
 
 type ResticConfig struct {
 	Binary     string `yaml:"binary"`
 	Repository string `yaml:"repository"`
+}
+
+type MaintenanceConfig struct {
+	Schedule string `yaml:"schedule"`
+	Forget   bool   `yaml:"forget"`
+	Check    bool   `yaml:"check"`
 }
 
 type RetentionConfig struct {

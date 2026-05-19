@@ -53,3 +53,18 @@ func (s *Scheduler) Start() {
 func (s *Scheduler) Stop() context.Context {
 	return s.cron.Stop()
 }
+
+func (s *Scheduler) RegisterMaintenance(maintenance *config.MaintenanceConfig, retention *config.RetentionConfig) error {
+	_, err := s.cron.AddFunc(maintenance.Schedule, func() {
+		err := s.runner.RunMaintenance(context.Background(), *maintenance, retention)
+		if err != nil {
+			s.logger.Error("maintenance returned an error", "error", err)
+			return
+		}
+	})
+	if err != nil {
+		return fmt.Errorf("registering maintenance job: %w", err)
+	}
+
+	return nil
+}
