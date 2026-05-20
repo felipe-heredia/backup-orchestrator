@@ -36,11 +36,19 @@ func NewRunner(restic *restic.Client, lockDir string, logger *slog.Logger) *Runn
 func (r *Runner) Execute(ctx context.Context, job config.JobConfig) *Result {
 	startTime := time.Now()
 
+	r.logger.Info("========== JOB START ==========", "job", job.Name, "type", job.Type)
+
 	lk, err := lock.Acquire(r.lockDir, job.Name)
 	if err != nil {
-		fmt.Printf("%v\n", err)
 		r.logger.Warn("skipping job, already running", "job", job.Name, "error", err)
-		return &Result{JobName: job.Name, Success: false, Attempts: 0, Duration: time.Since(startTime)}
+		result := &Result{
+			JobName:  job.Name,
+			Success:  false,
+			Attempts: 0,
+			Duration: time.Since(startTime),
+		}
+		r.logger.Info("========== JOB END ==========", "job", job.Name, "success", false, "error", err, "duration", result.Duration)
+		return result
 	}
 
 	defer lk.Release()
@@ -48,31 +56,39 @@ func (r *Runner) Execute(ctx context.Context, job config.JobConfig) *Result {
 	var lastError error
 	delay, _ := time.ParseDuration(job.Retry.Delay)
 
+	result := &Result{
+		JobName: job.Name,
+		Success: false,
+	}
+
 	for attempt := 1; attempt <= int(job.Retry.MaxAttempts); attempt++ {
 		r.logger.Info("starting backup", "job", job.Name, "attempt", attempt)
 
 		err := r.executeJob(ctx, job)
 		if err == nil {
-			return &Result{JobName: job.Name, Success: true, Attempts: attempt, Duration: time.Since(startTime)}
+			result.Success = true
+			result.Attempts = attempt
+			result.Duration = time.Since(startTime)
+			r.logger.Info("job succeeded", "job", job.Name, "attempt", attempt)
+			r.logger.Info("========== JOB END ==========", "job", job.Name, "success", true, "attempts", attempt, "duration", result.Duration)
+			return result
 		}
 
 		lastError = err
 		r.logger.Error("backup failed", "job", job.Name, "attempt", attempt, "error", err)
 
 		if attempt < int(job.Retry.MaxAttempts) {
-			r.logger.Info("retry after delay", "delay", "delay")
+			r.logger.Info("retry after delay", "delay", delay.String())
 			time.Sleep(delay)
 		}
-
 	}
 
-	return &Result{
-		JobName:  job.Name,
-		Success:  false,
-		Attempts: int(job.Retry.MaxAttempts),
-		Duration: time.Since(startTime),
-		Error:    lastError,
-	}
+	result.Attempts = int(job.Retry.MaxAttempts)
+	result.Duration = time.Since(startTime)
+	result.Error = lastError
+
+	r.logger.Info("========== JOB END ==========", "job", job.Name, "success", false, "attempts", result.Attempts, "error", lastError, "duration", result.Duration)
+	return result
 }
 
 func (r *Runner) executeJob(ctx context.Context, job config.JobConfig) error {

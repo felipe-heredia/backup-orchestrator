@@ -1,13 +1,17 @@
 package restic
 
 import (
+	"bufio"
 	"bytes"
 	"context"
+	"fmt"
 	"io"
 	"log/slog"
 	"os"
 	"os/exec"
 	"strconv"
+	"strings"
+	"sync"
 
 	"github.com/felipe-heredia/backup-orchestrator/internal/config"
 )
@@ -35,13 +39,38 @@ func (c *Client) run(ctx context.Context, args ...string) (string, error) {
 	cmdArgs := append([]string{"-r", c.repository}, args...)
 	cmd := exec.CommandContext(ctx, c.binary, cmdArgs...)
 
-	var buf bytes.Buffer
+	stdoutPipe, _ := cmd.StdoutPipe()
+	stderrPipe, _ := cmd.StderrPipe()
 
-	cmd.Stdout = io.MultiWriter(os.Stdout, &buf)
-	cmd.Stderr = io.MultiWriter(os.Stderr, &buf)
+	var stdoutBuf, stderrBuf bytes.Buffer
+	var wg sync.WaitGroup
+	wg.Add(2)
 
-	err := cmd.Run()
-	return buf.String(), err
+	scan := func(pipe io.Reader, buf *bytes.Buffer, level slog.Level, out *os.File) {
+		defer wg.Done()
+		tee := io.TeeReader(pipe, buf)
+		scanner := bufio.NewScanner(tee)
+		for scanner.Scan() {
+			line := scanner.Text()
+			if strings.TrimSpace(line) != "" {
+				c.logger.Log(ctx, level, line)
+			}
+			fmt.Fprintln(out, line)
+		}
+	}
+
+	c.logger.Info("--- restic command start ---", "command", strings.Join(cmdArgs, " "))
+	cmd.Start()
+
+	go scan(stdoutPipe, &stdoutBuf, slog.LevelInfo, os.Stdout)
+	go scan(stderrPipe, &stderrBuf, slog.LevelError, os.Stderr)
+
+	err := cmd.Wait()
+	wg.Wait()
+
+	c.logger.Info("--- restic command end ---", "error", err)
+
+	return stdoutBuf.String() + stderrBuf.String(), err
 }
 
 func (c *Client) Snapshots(ctx context.Context) (string, error) {
@@ -62,8 +91,6 @@ func (c *Client) Backup(ctx context.Context, path string, tags []string, exclude
 	if c.dryRun {
 		args = append(args, "--dry-run")
 	}
-
-	args = append(args, "-vv")
 
 	stdout, err := c.run(ctx, args...)
 
