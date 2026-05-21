@@ -13,7 +13,7 @@ retention:
   keep_monthly: 6
 
 maintenance:
-  schedule: "0/30 * * * * *"
+  schedule: "0 50 4 * * *"
   forget: true
   check: true
 
