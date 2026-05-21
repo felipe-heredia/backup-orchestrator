@@ -17,12 +17,10 @@ import (
 )
 
 type Client struct {
-	binary       string
-	repository   string
-	passwordFile string
-	env          map[string]string
-	dryRun       bool
-	logger       *slog.Logger
+	binary     string
+	repository string
+	dryRun     bool
+	logger     *slog.Logger
 }
 
 func NewClient(cfg config.ResticConfig, logger *slog.Logger, dryRun bool) *Client {
@@ -101,7 +99,7 @@ func (c *Client) Forget(ctx context.Context, retention config.RetentionConfig) (
 	args := []string{
 		"forget",
 		"--keep-daily", strconv.Itoa(int(retention.KeepDaily)),
-		"--keep-weekly", strconv.Itoa(int(retention.KeepMonthly)),
+		"--keep-weekly", strconv.Itoa(int(retention.KeepWeekly)),
 		"--keep-monthly", strconv.Itoa(int(retention.KeepMonthly)),
 		"--prune",
 	}
