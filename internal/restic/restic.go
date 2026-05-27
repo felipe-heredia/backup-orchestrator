@@ -27,7 +27,6 @@ func NewClient(cfg config.ResticConfig, logger *slog.Logger, dryRun bool) *Clien
 	return &Client{
 		binary:     cfg.Binary,
 		repository: cfg.Repository,
-		env:        nil,
 		dryRun:     dryRun,
 		logger:     logger,
 	}

@@ -20,7 +20,7 @@ maintenance:
 jobs:
   - name: "immich-library"
     type: "directory"
-    schedule: "0 40 14 * * *"
+    schedule: "0 0 3 * * *"
     retry: { max_attempts: 2, delay: "1m" }
     tags: ["immich-library"]
     directory:
@@ -29,7 +29,7 @@ jobs:
 
   - name: "immich-database"
     type: "directory"
-    schedule: "0 30 13 * * *"
+    schedule: "0 50 3 * * *"
     retry: { max_attempts: 3, delay: "30s" }
     tags: ["immich", "database"]
     directory:
